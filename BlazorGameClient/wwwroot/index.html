@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlazorGame - E-Commerce de Videojuegos</title>
+    <base href="/" />
+    <link href="css/bootstrap/bootstrap.min.css" rel="stylesheet" />
+    <link href="css/app.css" rel="stylesheet" />
+    <link href="BlazorGameClient.styles.css" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+</head>
+<body>
+    <div id="app">
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <p>Cargando BlazorGame...</p>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        <environment include="Deployment">
+            Se ha producido un error inesperado. Por favor, recarga la página.
+        </environment>
+        <environment include="Development">
+            Se ha producido una excepción sin controlar. Consulta el registro del navegador para obtener detalles.
+        </environment>
+        <a href="" class="reload">Recargar</a>
+        <a class="dismiss">🗙</a>
+    </div>
+
+    <script src="_framework/blazor.web.js"></script>
+    <script>
+        // Ocultar el error de Blazor al hacer clic
+        document.querySelector("#blazor-error-ui .dismiss").onclick = function (event) {
+            this.closest("#blazor-error-ui").style.display = "none";
+        };
+    </script>
+
+    <style>
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--color-bg-dark, #0d0d0d);
+            color: white;
+            gap: 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(30, 144, 255, 0.2);
+            border-top-color: #1E90FF;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-container p {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        #blazor-error-ui {
+            background: lightyellow;
+            bottom: 0;
+            box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+            display: none;
+            left: 0;
+            padding: 0.6rem 1.4rem;
+            position: fixed;
+            right: 0;
+            z-index: 1000;
+        }
+
+        #blazor-error-ui .dismiss {
+            cursor: pointer;
+            position: absolute;
+            right: 0.75rem;
+            top: 0.75rem;
+        }
+    </style>
+</body>
+</html>

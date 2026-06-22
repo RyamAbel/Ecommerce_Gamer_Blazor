@@ -1,0 +1,311 @@
+@namespace BlazorGameClient.Components
+@using BlazorGameClient.Models
+
+<!-- Tarjeta individual de producto -->
+<div class="product-card">
+    <!-- Imagen del producto -->
+    <div class="product-image-container">
+        <img src="@(string.IsNullOrEmpty(Producto?.ImagenUrls?.FirstOrDefault()) 
+                    ? "https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=300&h=300&fit=crop" 
+                    : Producto.ImagenUrls.FirstOrDefault())" 
+             alt="@Producto?.Nombre" 
+             class="product-image">
+
+        <!-- Badges de descuento y stock -->
+        <div class="product-badges">
+            @if (Producto?.Descuento.HasValue == true && Producto.Descuento > 0)
+            {
+                <span class="badge badge-discount">-@Producto.Descuento%</span>
+            }
+            else
+            {
+                <span class="badge badge-new">NUEVO</span>
+            }
+
+            @if (!Producto?.EnStock ?? true)
+            {
+                <span class="badge badge-out-stock">Agotado</span>
+            }
+            else
+            {
+                <span class="badge badge-stock">En Stock</span>
+            }
+        </div>
+
+        <!-- Botón de acción rápida (carrito) -->
+        <button class="product-quick-buy btn btn-primary btn-small" 
+                @onclick="ManejarAñadirCarrito"
+                disabled="@(!(Producto?.EnStock ?? true))">
+            <span>🛒</span> Añadir
+        </button>
+    </div>
+
+    <!-- Información del producto -->
+    <div class="product-info">
+        <!-- Categoría -->
+        @if (!string.IsNullOrEmpty(Producto?.CategoriaNombre))
+        {
+            <span class="product-category">@Producto.CategoriaNombre</span>
+        }
+
+        <!-- Nombre del producto -->
+        <h3 class="product-name">@Producto?.Nombre</h3>
+
+        <!-- Género (si aplica) -->
+        @if (!string.IsNullOrEmpty(Producto?.Genero))
+        {
+            <p class="product-genre">🎮 @Producto.Genero</p>
+        }
+
+        <!-- Descripción corta -->
+        @if (!string.IsNullOrEmpty(Producto?.Descripcion))
+        {
+            <p class="product-description">@Producto.Descripcion.Substring(0, Math.Min(60, Producto.Descripcion.Length))...</p>
+        }
+
+        <!-- Calificación -->
+        <div class="product-rating">
+            @for (int i = 0; i < 5; i++)
+            {
+                if (i < (int)Producto?.CalificacionPromedio)
+                {
+                    <span class="star">★</span>
+                }
+                else if (i - 0.5 < Producto?.CalificacionPromedio)
+                {
+                    <span class="star half">★</span>
+                }
+                else
+                {
+                    <span class="star empty">★</span>
+                }
+            }
+            <span class="rating-text">(@Producto?.CantidadResenas reviews)</span>
+        </div>
+
+        <!-- Precio -->
+        <div class="product-pricing">
+            @if (Producto?.Descuento.HasValue == true && Producto.Descuento > 0)
+            {
+                <span class="price-original">$@Producto.Precio.ToString("F2")</span>
+                <span class="price-current">$@Producto.PrecioConDescuento.ToString("F2")</span>
+            }
+            else
+            {
+                <span class="price-current">$@Producto?.Precio.ToString("F2")</span>
+            }
+        </div>
+
+        <!-- Stock disponible -->
+        <p class="product-stock">
+            <strong>Stock:</strong> @(Producto?.Stock > 0 ? $"{Producto.Stock} disponibles" : "Agotado")
+        </p>
+
+        <!-- Botón de ver detalles -->
+        <a href="@($"/producto/{Producto?.Id}")" class="btn btn-secondary btn-small" style="width: 100%;">
+            Ver Detalles
+        </a>
+    </div>
+</div>
+
+<style>
+.product-card {
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    border: 1px solid rgba(30, 144, 255, 0.1);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.product-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 12px 32px rgba(30, 144, 255, 0.2);
+    transform: translateY(-6px);
+}
+
+.product-image-container {
+    position: relative;
+    overflow: hidden;
+    height: 250px;
+    background: linear-gradient(135deg, rgba(30, 144, 255, 0.05) 0%, rgba(255, 0, 110, 0.05) 100%);
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.08);
+}
+
+.product-badges {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 10;
+}
+
+.product-quick-buy {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    right: 1rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: var(--transition);
+}
+
+.product-card:hover .product-quick-buy {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.product-quick-buy span {
+    margin-right: 0.5rem;
+}
+
+.product-info {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.product-category {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+.product-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-text-primary);
+    margin: 0.5rem 0;
+    min-height: 2.6rem;
+}
+
+.product-genre {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.product-description {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+    margin: 0.5rem 0;
+}
+
+.product-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    margin: 0.5rem 0;
+}
+
+.star {
+    color: var(--color-warning);
+    font-size: 0.95rem;
+}
+
+.star.empty {
+    color: var(--color-text-secondary);
+    opacity: 0.3;
+}
+
+.rating-text {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+.product-pricing {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 700;
+    margin: 0.75rem 0;
+}
+
+.price-original {
+    color: var(--color-text-secondary);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--color-error);
+    font-size: 0.95rem;
+}
+
+.price-current {
+    color: var(--color-primary);
+    font-size: 1.5rem;
+}
+
+.product-stock {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin: 0.5rem 0 1rem 0;
+}
+
+.product-stock strong {
+    color: var(--color-text-primary);
+}
+
+@media (max-width: 768px) {
+    .product-card {
+        height: auto;
+    }
+
+    .product-image-container {
+        height: 200px;
+    }
+
+    .product-name {
+        font-size: 1rem;
+    }
+
+    .product-quick-buy {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+@code {
+    /// <summary>
+    /// Producto a mostrar en la tarjeta
+    /// </summary>
+    [Parameter]
+    public Producto? Producto { get; set; }
+
+    /// <summary>
+    /// Callback cuando se hace clic en "Añadir al carrito"
+    /// </summary>
+    [Parameter]
+    public EventCallback<Producto> OnAnadirCarrito { get; set; }
+
+    /// <summary>
+    /// Maneja el evento de añadir al carrito
+    /// </summary>
+    private async Task ManejarAñadirCarrito()
+    {
+        if (Producto != null)
+        {
+            await OnAnadirCarrito.InvokeAsync(Producto);
+        }
+    }
+}

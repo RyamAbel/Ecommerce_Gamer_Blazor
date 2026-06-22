@@ -1,0 +1,301 @@
+@page "/catalogo"
+@using BlazorGameClient.Components
+@using BlazorGameClient.Models
+@using BlazorGameClient.Interfaces
+@inject IProductoService ProductoService
+@inject ILogger<Catalogo> Logger
+
+<!-- Página de Catálogo de Productos -->
+<div class="catalogo-page">
+    <!-- Encabezado -->
+    <div class="catalogo-header">
+        <div class="container">
+            <h1>🎮 Catálogo de Productos</h1>
+            <p>Explora nuestro amplio catálogo de videojuegos, consolas y accesorios gaming</p>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="container catalogo-content">
+        <!-- Barra de búsqueda -->
+        <div class="search-bar">
+            <input type="text" 
+                   placeholder="🔍 Buscar productos..." 
+                   @bind="TerminoBusqueda"
+                   @onkeyup="ManejarBusqueda"
+                   class="form-input search-input">
+        </div>
+
+        <!-- Sección principal: Filtros + Grid -->
+        <div class="catalogo-layout">
+            <!-- Sidebar de filtros -->
+            <aside class="catalogo-sidebar">
+                <FilterSidebar CategoriaSeleccionada="CategoriaSeleccionada"
+                               PlataformaSeleccionada="PlataformaSeleccionada"
+                               PrecioMinimo="PrecioMinimo"
+                               PrecioMaximo="PrecioMaximo"
+                               SoloEnStock="SoloEnStock"
+                               OnFiltrosActualizados="ManejarActualizacionFiltros" />
+            </aside>
+
+            <!-- Grid de productos -->
+            <main class="catalogo-main">
+                <ProductGrid Productos="ProductosFiltrados"
+                             CargandoProductos="CargandoProductos"
+                             OnAnadirCarrito="ManejarAnadirCarrito" />
+            </main>
+        </div>
+    </div>
+</div>
+
+<style>
+.catalogo-page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 200px);
+}
+
+.catalogo-header {
+    background: linear-gradient(135deg, rgba(30, 144, 255, 0.1) 0%, rgba(255, 0, 110, 0.1) 100%);
+    border-bottom: 2px solid rgba(30, 144, 255, 0.2);
+    padding: 2rem 0;
+    margin-bottom: 2rem;
+}
+
+.catalogo-header h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+.catalogo-header p {
+    font-size: 1.1rem;
+    color: var(--color-text-secondary);
+}
+
+.catalogo-content {
+    flex: 1;
+    padding-bottom: 2rem;
+}
+
+.search-bar {
+    margin-bottom: 2rem;
+}
+
+.search-input {
+    width: 100%;
+    padding: 1rem;
+    background-color: var(--color-bg-secondary);
+    border: 2px solid rgba(30, 144, 255, 0.2);
+    border-radius: var(--border-radius);
+    color: var(--color-text-primary);
+    font-size: 1rem;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+}
+
+.catalogo-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+}
+
+.catalogo-sidebar {
+    display: flex;
+    flex-direction: column;
+}
+
+.catalogo-main {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 1024px) {
+    .catalogo-layout {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .catalogo-sidebar {
+        order: 2;
+    }
+
+    .catalogo-main {
+        order: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .catalogo-header {
+        padding: 1.5rem 0;
+        margin-bottom: 1.5rem;
+    }
+
+    .catalogo-header h1 {
+        font-size: 1.75rem;
+    }
+
+    .catalogo-header p {
+        font-size: 1rem;
+    }
+}
+</style>
+
+@code {
+    /// <summary>
+    /// Todos los productos disponibles
+    /// </summary>
+    private List<Producto> TodosLosProductos = new();
+
+    /// <summary>
+    /// Productos filtrados a mostrar
+    /// </summary>
+    private List<Producto> ProductosFiltrados = new();
+
+    /// <summary>
+    /// Término de búsqueda
+    /// </summary>
+    private string TerminoBusqueda = string.Empty;
+
+    /// <summary>
+    /// Indica si se están cargando productos
+    /// </summary>
+    private bool CargandoProductos = true;
+
+    /// <summary>
+    /// Categorías seleccionadas
+    /// </summary>
+    private List<string> CategoriaSeleccionada = new() { "Todas" };
+
+    /// <summary>
+    /// Plataformas seleccionadas
+    /// </summary>
+    private List<string> PlataformaSeleccionada = new();
+
+    /// <summary>
+    /// Precio mínimo
+    /// </summary>
+    private decimal PrecioMinimo = 0;
+
+    /// <summary>
+    /// Precio máximo
+    /// </summary>
+    private decimal PrecioMaximo = 500;
+
+    /// <summary>
+    /// Solo mostrar productos en stock
+    /// </summary>
+    private bool SoloEnStock = false;
+
+    /// <summary>
+    /// Se ejecuta cuando el componente se inicializa
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductos();
+    }
+
+    /// <summary>
+    /// Carga todos los productos de la API
+    /// </summary>
+    private async Task CargarProductos()
+    {
+        try
+        {
+            CargandoProductos = true;
+            TodosLosProductos = await ProductoService.GetProductosAsync();
+            AplicarFiltrosLocales();
+            Logger.LogInformation($"Se cargaron {TodosLosProductos.Count} productos");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError($"Error al cargar productos: {ex.Message}");
+            TodosLosProductos = new();
+        }
+        finally
+        {
+            CargandoProductos = false;
+        }
+    }
+
+    /// <summary>
+    /// Maneja la búsqueda de productos
+    /// </summary>
+    private void ManejarBusqueda(KeyboardEventArgs e)
+    {
+        AplicarFiltrosLocales();
+    }
+
+    /// <summary>
+    /// Maneja la actualización de filtros desde el componente FilterSidebar
+    /// </summary>
+    private void ManejarActualizacionFiltros((List<string> categorias, List<string> plataformas, decimal precioMin, decimal precioMax, bool soloStock) filtros)
+    {
+        CategoriaSeleccionada = filtros.categorias;
+        PlataformaSeleccionada = filtros.plataformas;
+        PrecioMinimo = filtros.precioMin;
+        PrecioMaximo = filtros.precioMax;
+        SoloEnStock = filtros.soloStock;
+
+        AplicarFiltrosLocales();
+    }
+
+    /// <summary>
+    /// Aplica todos los filtros a nivel local
+    /// </summary>
+    private void AplicarFiltrosLocales()
+    {
+        ProductosFiltrados = TodosLosProductos
+            .Where(p => 
+            {
+                // Filtro de búsqueda
+                if (!string.IsNullOrEmpty(TerminoBusqueda))
+                {
+                    if (!p.Nombre.Contains(TerminoBusqueda, StringComparison.OrdinalIgnoreCase) &&
+                        !p.Descripcion.Contains(TerminoBusqueda, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+                }
+
+                // Filtro de categoría
+                if (!CategoriaSeleccionada.Contains("Todas"))
+                {
+                    if (!CategoriaSeleccionada.Any(c => 
+                        p.CategoriaNombre?.Contains(c, StringComparison.OrdinalIgnoreCase) ?? false))
+                    {
+                        return false;
+                    }
+                }
+
+                // Filtro de precio
+                if (p.Precio < PrecioMinimo || p.Precio > PrecioMaximo)
+                    return false;
+
+                // Filtro de stock
+                if (SoloEnStock && !p.EnStock)
+                    return false;
+
+                return true;
+            })
+            .ToList();
+
+        Logger.LogInformation($"Se filtraron a {ProductosFiltrados.Count} productos");
+    }
+
+    /// <summary>
+    /// Maneja la acción de añadir un producto al carrito
+    /// </summary>
+    private void ManejarAnadirCarrito(Producto producto)
+    {
+        Logger.LogInformation($"Producto '{producto.Nombre}' añadido al carrito");
+        // Aquí iría la lógica para agregar al carrito (estado global, sesión, etc.)
+    }
+}

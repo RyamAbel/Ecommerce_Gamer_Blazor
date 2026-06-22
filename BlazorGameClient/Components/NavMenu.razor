@@ -1,0 +1,238 @@
+@namespace BlazorGameClient.Components
+
+<!-- NavBar principal de BlazorGame -->
+<nav class="navbar">
+    <div class="navbar-container">
+        <!-- Logo y marca -->
+        <div class="navbar-logo">
+            <a href="/">
+                <span class="logo-icon">🎮</span>
+                <span class="logo-text">BlazorGame</span>
+            </a>
+        </div>
+
+        <!-- Menú de navegación -->
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="/" class="nav-link">Inicio</a>
+            </li>
+            <li class="nav-item">
+                <a href="/catalogo" class="nav-link">Catálogo</a>
+            </li>
+            <li class="nav-item">
+                <a href="/preventas" class="nav-link">Preventas</a>
+            </li>
+            <li class="nav-item">
+                <a href="/proximamente" class="nav-link">Próximos</a>
+            </li>
+            <li class="nav-item">
+                <a href="/blog" class="nav-link">Blog</a>
+            </li>
+            <li class="nav-item">
+                <a href="/soporte" class="nav-link">Soporte 24/7</a>
+            </li>
+        </ul>
+
+        <!-- Iconos de usuario y carrito -->
+        <div class="navbar-icons">
+            <button class="icon-button" title="Buscar">
+                <span class="icon">🔍</span>
+            </button>
+            <button class="icon-button" title="Carrito de compras">
+                <span class="icon">🛒</span>
+                <span class="badge-number">0</span>
+            </button>
+            <button class="icon-button" title="Mi cuenta">
+                <span class="icon">👤</span>
+            </button>
+        </div>
+
+        <!-- Botón menú móvil -->
+        <button class="hamburger" id="hamburger" title="Abrir menú">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+</nav>
+
+<style>
+.navbar {
+    background-color: var(--color-bg-secondary);
+    border-bottom: 2px solid rgba(30, 144, 255, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 1rem 0;
+}
+
+.navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+}
+
+.navbar-logo a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.navbar-logo a:hover {
+    color: var(--color-primary-light);
+    transform: scale(1.05);
+}
+
+.logo-icon {
+    font-size: 2rem;
+}
+
+.logo-text {
+    letter-spacing: 0.5px;
+}
+
+.nav-menu {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+    flex: 1;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    color: var(--color-text-primary);
+    font-weight: 500;
+    transition: var(--transition);
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid transparent;
+}
+
+.nav-link:hover {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+.navbar-icons {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.icon-button {
+    background: none;
+    border: none;
+    color: var(--color-text-primary);
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-button:hover {
+    color: var(--color-primary);
+    transform: scale(1.1);
+}
+
+.icon {
+    display: inline-block;
+}
+
+.badge-number {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: var(--color-accent);
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.hamburger {
+    display: none;
+    flex-direction: column;
+    background: none;
+    border: none;
+    cursor: pointer;
+    gap: 0.35rem;
+    padding: 0;
+}
+
+.hamburger span {
+    width: 25px;
+    height: 3px;
+    background-color: var(--color-primary);
+    border-radius: 2px;
+    transition: var(--transition);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nav-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: var(--color-bg-secondary);
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem;
+        border-bottom: 2px solid rgba(30, 144, 255, 0.2);
+    }
+
+    .nav-menu.active {
+        display: flex;
+    }
+
+    .hamburger {
+        display: flex;
+    }
+
+    .navbar-container {
+        gap: 1rem;
+    }
+
+    .navbar-icons {
+        gap: 0.5rem;
+    }
+
+    .icon-button {
+        font-size: 1rem;
+    }
+}
+</style>
+
+@code {
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Aquí iría la lógica del menú hamburguesa con JavaScript
+            // Por ahora es un placeholder
+        }
+    }
+}

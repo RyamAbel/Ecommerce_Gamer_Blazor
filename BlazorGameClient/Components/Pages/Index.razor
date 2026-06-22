@@ -1,0 +1,242 @@
+@page "/"
+@using BlazorGameClient.Components
+
+<!-- Landing Page - Página principal de BlazorGame -->
+<div class="landing-page">
+    <!-- Banner Hero -->
+    <HeroBanner />
+
+    <!-- Sección de Promoción -->
+    <PromoSection />
+
+    <!-- Sección de Productos en Tendencia -->
+    <div class="section">
+        <TrendingProducts />
+    </div>
+
+    <!-- Sección de características -->
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">¿Por qué BlazorGame?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚚</div>
+                    <h3>Envío Rápido</h3>
+                    <p>Entrega en 24-48 horas a toda España. Productos originales y garantizados.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💳</div>
+                    <h3>Pago Seguro</h3>
+                    <p>Múltiples formas de pago. Transacciones 100% seguras y encriptadas.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Garantía Total</h3>
+                    <p>30 días de garantía en todos nuestros productos. Devoluciones sin problemas.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Soporte 24/7</h3>
+                    <p>Equipo de atención al cliente disponible 24 horas, 7 días a la semana.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Comunidad Gaming</h3>
+                    <p>Únete a nuestra comunidad de gamers. Comparte, juega y disfruta.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>Ofertas Exclusivas</h3>
+                    <p>Acceso a ofertas y promociones exclusivas para miembros registrados.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de newsletter -->
+    <section class="newsletter-section">
+        <div class="container">
+            <div class="newsletter-content">
+                <h2>📰 Suscríbete a Nuestro Newsletter</h2>
+                <p>Recibe las últimas ofertas, lanzamientos y noticias de gaming directamente en tu email</p>
+                <form @onsubmit="ManejarSuscripcion" class="newsletter-form">
+                    <input type="email" 
+                           placeholder="Tu correo electrónico" 
+                           @bind="EmailSuscripcion"
+                           required
+                           class="form-input newsletter-input">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        Suscribirse
+                    </button>
+                </form>
+                @if (MostrarMensajeSuscripcion)
+                {
+                    <div class="alert alert-success">
+                        ✅ ¡Gracias por suscribirte! Revisa tu email para confirmar.
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+.landing-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.features-section {
+    padding: 4rem 0;
+    background-color: var(--color-bg-secondary);
+    border-top: 2px solid rgba(30, 144, 255, 0.1);
+    border-bottom: 2px solid rgba(30, 144, 255, 0.1);
+}
+
+.section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 3rem;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.feature-card {
+    background: linear-gradient(135deg, rgba(30, 144, 255, 0.1) 0%, rgba(255, 0, 110, 0.05) 100%);
+    border: 2px solid rgba(30, 144, 255, 0.2);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.feature-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 12px 32px rgba(30, 144, 255, 0.15);
+    transform: translateY(-8px);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: inline-block;
+}
+
+.feature-card h3 {
+    color: var(--color-text-primary);
+    margin-bottom: 1rem;
+}
+
+.feature-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+.newsletter-section {
+    background: linear-gradient(135deg, rgba(30, 144, 255, 0.1) 0%, rgba(255, 0, 110, 0.1) 100%);
+    padding: 4rem 1rem;
+    border-top: 2px solid rgba(30, 144, 255, 0.1);
+}
+
+.newsletter-content {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.newsletter-content h2 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--color-text-primary);
+}
+
+.newsletter-content p {
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    color: var(--color-text-secondary);
+}
+
+.newsletter-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.newsletter-input {
+    padding: 1rem;
+    background-color: var(--color-bg-secondary);
+    border: 2px solid rgba(30, 144, 255, 0.3);
+    border-radius: var(--border-radius);
+    color: var(--color-text-primary);
+    font-size: 1rem;
+}
+
+.newsletter-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+}
+
+@media (max-width: 768px) {
+    .features-section {
+        padding: 2rem 0;
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .feature-card {
+        padding: 1.5rem;
+    }
+
+    .newsletter-form {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+@code {
+    /// <summary>
+    /// Email para la suscripción
+    /// </summary>
+    private string EmailSuscripcion = string.Empty;
+
+    /// <summary>
+    /// Muestra el mensaje de suscripción exitosa
+    /// </summary>
+    private bool MostrarMensajeSuscripcion = false;
+
+    /// <summary>
+    /// Maneja el envío del formulario de suscripción
+    /// </summary>
+    private async Task ManejarSuscripcion()
+    {
+        if (!string.IsNullOrEmpty(EmailSuscripcion))
+        {
+            // Aquí iría la lógica para enviar el email de suscripción
+            Console.WriteLine($"Email suscrito: {EmailSuscripcion}");
+
+            MostrarMensajeSuscripcion = true;
+            EmailSuscripcion = string.Empty;
+
+            // Ocultar el mensaje después de 5 segundos
+            await Task.Delay(5000);
+            MostrarMensajeSuscripcion = false;
+        }
+    }
+}

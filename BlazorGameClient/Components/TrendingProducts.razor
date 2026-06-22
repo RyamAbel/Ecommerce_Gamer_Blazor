@@ -1,0 +1,247 @@
+@namespace BlazorGameClient.Components
+@using BlazorGameClient.Models
+@using BlazorGameClient.Interfaces
+@inject IProductoService ProductoService
+@inject ILogger<TrendingProducts> Logger
+
+<!-- Sección de productos en tendencia -->
+<section class="trending-section">
+    <div class="container">
+        <!-- Encabezado -->
+        <div class="section-header">
+            <h2>🔥 En Tendencia</h2>
+            <p>Los productos más vendidos y populares del momento</p>
+        </div>
+
+        <!-- Tabs de categorías -->
+        <div class="trending-tabs">
+            <button class="tab-btn @(CategoriaSeleccionada == "todos" ? "active" : "")" 
+                    @onclick="() => ManejarCambioTab("todos")">
+                Todos
+            </button>
+            <button class="tab-btn @(CategoriaSeleccionada == "juegos" ? "active" : "")" 
+                    @onclick="() => ManejarCambioTab("juegos")">
+                🎮 Juegos
+            </button>
+            <button class="tab-btn @(CategoriaSeleccionada == "consolas" ? "active" : "")" 
+                    @onclick="() => ManejarCambioTab("consolas")">
+                🖥️ Consolas
+            </button>
+            <button class="tab-btn @(CategoriaSeleccionada == "controles" ? "active" : "")" 
+                    @onclick="() => ManejarCambioTab("controles")">
+                🎯 Controles
+            </button>
+            <button class="tab-btn @(CategoriaSeleccionada == "funkos" ? "active" : "")" 
+                    @onclick="() => ManejarCambioTab("funkos")">
+                🎨 Funko Pops
+            </button>
+        </div>
+
+        <!-- Grid de productos -->
+        @if (CargandoProductos)
+        {
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Cargando productos...</p>
+            </div>
+        }
+        else if (!Productos.Any())
+        {
+            <div class="alert alert-info">
+                <strong>ℹ️ Sin resultados</strong> - No hay productos disponibles en esta categoría.
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-3">
+                @foreach (var producto in Productos.Take(6))
+                {
+                    <ProductCard Producto="producto" OnAnadirCarrito="ManejarAnadirCarrito" />
+                }
+            </div>
+        }
+
+        <!-- Botón para ver todos -->
+        <div class="trending-footer">
+            <a href="/catalogo" class="btn btn-primary btn-large">
+                Ver Catálogo Completo →
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+.trending-section {
+    padding: 4rem 0;
+    background: linear-gradient(135deg, rgba(30, 144, 255, 0.05) 0%, rgba(255, 0, 110, 0.05) 100%);
+    border-top: 2px solid rgba(30, 144, 255, 0.1);
+    border-bottom: 2px solid rgba(30, 144, 255, 0.1);
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.section-header h2 {
+    font-size: 2.5rem;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+}
+
+.section-header p {
+    font-size: 1.1rem;
+    color: var(--color-text-secondary);
+}
+
+.trending-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+}
+
+.tab-btn {
+    background: none;
+    border: 2px solid rgba(30, 144, 255, 0.3);
+    color: var(--color-text-secondary);
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 1rem;
+}
+
+.tab-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.tab-btn.active {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-primary);
+    box-shadow: 0 4px 16px rgba(30, 144, 255, 0.3);
+}
+
+.trending-footer {
+    text-align: center;
+    margin-top: 3rem;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    gap: 1rem;
+}
+
+.loading p {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .trending-section {
+        padding: 2rem 0;
+    }
+
+    .section-header h2 {
+        font-size: 1.75rem;
+    }
+
+    .trending-tabs {
+        gap: 0.5rem;
+    }
+
+    .tab-btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+}
+</style>
+
+@code {
+    /// <summary>
+    /// Lista de productos a mostrar
+    /// </summary>
+    private List<Producto> Productos = new();
+
+    /// <summary>
+    /// Categoría seleccionada actualmente
+    /// </summary>
+    private string CategoriaSeleccionada = "todos";
+
+    /// <summary>
+    /// Indica si se están cargando productos
+    /// </summary>
+    private bool CargandoProductos = true;
+
+    /// <summary>
+    /// Se ejecuta cuando el componente se inicializa
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductos();
+    }
+
+    /// <summary>
+    /// Carga los productos según la categoría seleccionada
+    /// </summary>
+    private async Task CargarProductos()
+    {
+        try
+        {
+            CargandoProductos = true;
+
+            if (CategoriaSeleccionada == "todos")
+            {
+                Productos = await ProductoService.GetProductosAsync();
+            }
+            else
+            {
+                // Aquí iría la lógica para filtrar por categoría
+                Productos = await ProductoService.GetProductosAsync();
+                Productos = Productos
+                    .Where(p => p.CategoriaNombre?.ToLower().Contains(CategoriaSeleccionada) ?? false)
+                    .ToList();
+            }
+
+            Logger.LogInformation($"Se cargaron {Productos.Count} productos para la categoría '{CategoriaSeleccionada}'");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError($"Error al cargar productos: {ex.Message}");
+            Productos = new();
+        }
+        finally
+        {
+            CargandoProductos = false;
+        }
+    }
+
+    /// <summary>
+    /// Maneja el cambio de pestaña de categoría
+    /// </summary>
+    private async Task ManejarCambioTab(string categoria)
+    {
+        CategoriaSeleccionada = categoria;
+        await CargarProductos();
+    }
+
+    /// <summary>
+    /// Maneja el evento de añadir un producto al carrito
+    /// </summary>
+    private void ManejarAnadirCarrito(Producto producto)
+    {
+        Logger.LogInformation($"Producto '{producto.Nombre}' añadido al carrito");
+        // Aquí iría la lógica para agregar al carrito
+    }
+}

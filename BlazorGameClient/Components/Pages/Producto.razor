@@ -1,0 +1,606 @@
+@page "/producto/{Id:int}"
+@using BlazorGameClient.Components
+@using BlazorGameClient.Models
+@using BlazorGameClient.Interfaces
+@inject IProductoService ProductoService
+@inject ILogger<Producto> Logger
+@inject NavigationManager NavigationManager
+
+<!-- Página de Detalle de Producto -->
+<div class="producto-detail-page">
+    @if (CargandoProducto)
+    {
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Cargando producto...</p>
+        </div>
+    }
+    else if (ProductoActual == null)
+    {
+        <div class="container">
+            <div class="alert alert-error">
+                <strong>❌ Producto No Encontrado</strong> - El producto que buscas no existe o ha sido eliminado.
+            </div>
+            <a href="/catalogo" class="btn btn-primary btn-large">
+                ← Volver al Catálogo
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Encabezado breadcrumb -->
+        <div class="breadcrumb">
+            <div class="container">
+                <a href="/">Inicio</a>
+                <span>/</span>
+                <a href="/catalogo">Catálogo</a>
+                <span>/</span>
+                <span>@ProductoActual.Nombre</span>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Contenido principal del detalle -->
+            <div class="producto-detail-container">
+                <!-- Sección de imágenes -->
+                <aside class="producto-gallery">
+                    <div class="main-image">
+                        <img src="@(string.IsNullOrEmpty(ProductoActual.ImagenUrls?.FirstOrDefault()) 
+                                    ? "https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=600&h=600&fit=crop" 
+                                    : ProductoActual.ImagenUrls.FirstOrDefault())" 
+                             alt="@ProductoActual.Nombre"
+                             class="product-main-image">
+
+                        @if (ProductoActual.Descuento.HasValue && ProductoActual.Descuento > 0)
+                        {
+                            <span class="discount-overlay">-@ProductoActual.Descuento%</span>
+                        }
+                    </div>
+
+                    <!-- Miniaturas -->
+                    @if (ProductoActual.ImagenUrls?.Count > 0)
+                    {
+                        <div class="thumbnails">
+                            @foreach (var imagen in ProductoActual.ImagenUrls.Take(4))
+                            {
+                                <img src="@imagen" 
+                                     alt="Thumbnail"
+                                     class="thumbnail"
+                                     @onclick="() => CambiarImagenPrincipal(imagen)">
+                            }
+                        </div>
+                    }
+                </aside>
+
+                <!-- Información del producto -->
+                <main class="producto-info">
+                    <!-- Categoría y badges -->
+                    <div class="product-meta">
+                        @if (!string.IsNullOrEmpty(ProductoActual.CategoriaNombre))
+                        {
+                            <span class="category-badge">@ProductoActual.CategoriaNombre</span>
+                        }
+                        @if (ProductoActual.Genero != null)
+                        {
+                            <span class="genre-badge">@ProductoActual.Genero</span>
+                        }
+                    </div>
+
+                    <!-- Nombre del producto -->
+                    <h1 class="product-title">@ProductoActual.Nombre</h1>
+
+                    <!-- Puntuación y reseñas -->
+                    <div class="rating-section">
+                        <div class="product-rating">
+                            @for (int i = 0; i < 5; i++)
+                            {
+                                if (i < (int)ProductoActual.CalificacionPromedio)
+                                {
+                                    <span class="star">★</span>
+                                }
+                                else if (i - 0.5 < ProductoActual.CalificacionPromedio)
+                                {
+                                    <span class="star half">★</span>
+                                }
+                                else
+                                {
+                                    <span class="star empty">★</span>
+                                }
+                            }
+                        </div>
+                        <span class="review-count">(@ProductoActual.CantidadResenas reviews)</span>
+                    </div>
+
+                    <!-- Separador -->
+                    <div class="divider"></div>
+
+                    <!-- Descripción corta -->
+                    <p class="product-short-desc">@ProductoActual.Descripcion</p>
+
+                    <!-- Precio -->
+                    <div class="precio-section">
+                        @if (ProductoActual.Descuento.HasValue && ProductoActual.Descuento > 0)
+                        {
+                            <span class="precio-original">${@ProductoActual.Precio.ToString("F2")}</span>
+                            <span class="precio-actual">${@ProductoActual.PrecioConDescuento.ToString("F2")}</span>
+                            <span class="ahorro">Ahorra $@((ProductoActual.Precio - ProductoActual.PrecioConDescuento).ToString("F2"))</span>
+                        }
+                        else
+                        {
+                            <span class="precio-actual">${@ProductoActual.Precio.ToString("F2")}</span>
+                        }
+                    </div>
+
+                    <!-- Stock -->
+                    <div class="stock-section">
+                        @if (ProductoActual.EnStock)
+                        {
+                            <span class="in-stock">✅ En Stock (@ProductoActual.Stock disponibles)</span>
+                        }
+                        else
+                        {
+                            <span class="out-stock">❌ Agotado</span>
+                        }
+                    </div>
+
+                    <!-- Selector de cantidad -->
+                    <div class="quantity-section">
+                        <label for="quantity">Cantidad:</label>
+                        <input type="number" 
+                               id="quantity"
+                               min="1"
+                               max="@ProductoActual.Stock"
+                               @bind="Cantidad"
+                               class="form-input quantity-input"
+                               disabled="@(!ProductoActual.EnStock)">
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="action-buttons">
+                        <button class="btn btn-primary btn-large" 
+                                @onclick="AnadirAlCarrito"
+                                disabled="@(!ProductoActual.EnStock)">
+                            🛒 Añadir al Carrito
+                        </button>
+                        <button class="btn btn-secondary btn-large">
+                            ❤️ Añadir a Favoritos
+                        </button>
+                    </div>
+
+                    <!-- Información adicional -->
+                    @if (!string.IsNullOrEmpty(ProductoActual.RequisitosSistema))
+                    {
+                        <div class="additional-info">
+                            <h4>📋 Requisitos del Sistema</h4>
+                            <p>@ProductoActual.RequisitosSistema</p>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(ProductoActual.TrailerUrl))
+                    {
+                        <div class="additional-info">
+                            <h4>🎬 Ver Trailer</h4>
+                            <a href="@ProductoActual.TrailerUrl" target="_blank" class="btn btn-secondary btn-small">
+                                Ver Video →
+                            </a>
+                        </div>
+                    }
+                </main>
+            </div>
+
+            <!-- Sección de productos relacionados -->
+            <section class="related-products-section">
+                <h2>📚 También te puede gustar</h2>
+                <div class="grid grid-4">
+                    @foreach (var producto in ProductosRelacionados.Take(4))
+                    {
+                        <ProductCard Producto="producto" OnAnadirCarrito="ManejarAnadirCarrito" />
+                    }
+                </div>
+            </section>
+        </div>
+    }
+</div>
+
+<style>
+.producto-detail-page {
+    padding-top: 1rem;
+    padding-bottom: 3rem;
+}
+
+.breadcrumb {
+    background-color: var(--color-bg-secondary);
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid rgba(30, 144, 255, 0.1);
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+}
+
+.breadcrumb a {
+    color: var(--color-primary);
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb span {
+    color: var(--color-text-secondary);
+}
+
+.producto-detail-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+}
+
+.producto-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.main-image {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--border-radius);
+    background-color: var(--color-bg-secondary);
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.product-main-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.main-image:hover .product-main-image {
+    transform: scale(1.05);
+}
+
+.discount-overlay {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: var(--color-error);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.thumbnails {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+}
+
+.thumbnail {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: var(--transition);
+}
+
+.thumbnail:hover {
+    border-color: var(--color-primary);
+}
+
+.producto-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.product-meta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.category-badge,
+.genre-badge {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    background-color: rgba(30, 144, 255, 0.1);
+    color: var(--color-primary);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.product-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.rating-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.product-rating {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.star {
+    color: var(--color-warning);
+    font-size: 1.25rem;
+}
+
+.star.empty {
+    color: var(--color-text-secondary);
+    opacity: 0.3;
+}
+
+.review-count {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+}
+
+.divider {
+    height: 1px;
+    background-color: rgba(30, 144, 255, 0.1);
+}
+
+.product-short-desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--color-text-secondary);
+}
+
+.precio-section {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius);
+    border: 2px solid rgba(30, 144, 255, 0.1);
+}
+
+.precio-original {
+    color: var(--color-text-secondary);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--color-error);
+    font-size: 1.1rem;
+}
+
+.precio-actual {
+    color: var(--color-primary);
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.ahorro {
+    color: var(--color-success);
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.stock-section {
+    padding: 1rem;
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius);
+    font-weight: 600;
+}
+
+.in-stock {
+    color: var(--color-success);
+}
+
+.out-stock {
+    color: var(--color-error);
+}
+
+.quantity-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.quantity-section label {
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.quantity-input {
+    width: 80px;
+    padding: 0.75rem;
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.additional-info {
+    padding: 1.5rem;
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--border-radius);
+    border-left: 4px solid var(--color-primary);
+}
+
+.additional-info h4 {
+    margin: 0 0 0.75rem 0;
+    color: var(--color-text-primary);
+}
+
+.additional-info p {
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+.related-products-section {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 2px solid rgba(30, 144, 255, 0.1);
+}
+
+.related-products-section h2 {
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+@media (max-width: 1024px) {
+    .producto-detail-container {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .product-title {
+        font-size: 2rem;
+    }
+
+    .precio-actual {
+        font-size: 1.75rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-title {
+        font-size: 1.5rem;
+    }
+
+    .precio-actual {
+        font-size: 1.5rem;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .related-products-section h2 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+@code {
+    /// <summary>
+    /// ID del producto
+    /// </summary>
+    [Parameter]
+    public int Id { get; set; }
+
+    /// <summary>
+    /// Producto actual que se está mostrando
+    /// </summary>
+    private Producto? ProductoActual;
+
+    /// <summary>
+    /// Productos relacionados
+    /// </summary>
+    private List<Producto> ProductosRelacionados = new();
+
+    /// <summary>
+    /// Cantidad a comprar
+    /// </summary>
+    private int Cantidad = 1;
+
+    /// <summary>
+    /// Indica si se está cargando el producto
+    /// </summary>
+    private bool CargandoProducto = true;
+
+    /// <summary>
+    /// Se ejecuta cuando el componente se inicializa
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProducto();
+    }
+
+    /// <summary>
+    /// Carga el producto por ID
+    /// </summary>
+    private async Task CargarProducto()
+    {
+        try
+        {
+            CargandoProducto = true;
+            ProductoActual = await ProductoService.GetProductoByIdAsync(Id);
+
+            if (ProductoActual != null)
+            {
+                // Cargar productos relacionados (del mismo género o categoría)
+                var todosLosProductos = await ProductoService.GetProductosAsync();
+                ProductosRelacionados = todosLosProductos
+                    .Where(p => p.Id != Id && p.CategoriaNombre == ProductoActual.CategoriaNombre)
+                    .Take(8)
+                    .ToList();
+
+                Logger.LogInformation($"Producto {Id} cargado: {ProductoActual.Nombre}");
+            }
+            else
+            {
+                Logger.LogWarning($"Producto con ID {Id} no encontrado");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError($"Error al cargar el producto {Id}: {ex.Message}");
+        }
+        finally
+        {
+            CargandoProducto = false;
+        }
+    }
+
+    /// <summary>
+    /// Cambia la imagen principal
+    /// </summary>
+    private void CambiarImagenPrincipal(string imagenUrl)
+    {
+        if (ProductoActual != null && ProductoActual.ImagenUrls != null)
+        {
+            ProductoActual.ImagenUrls.Remove(imagenUrl);
+            ProductoActual.ImagenUrls.Insert(0, imagenUrl);
+        }
+    }
+
+    /// <summary>
+    /// Añade el producto al carrito
+    /// </summary>
+    private void AnadirAlCarrito()
+    {
+        if (ProductoActual != null)
+        {
+            Logger.LogInformation($"{Cantidad} unidades de '{ProductoActual.Nombre}' añadidas al carrito");
+            // Aquí iría la lógica para agregar al carrito
+        }
+    }
+
+    /// <summary>
+    /// Maneja la acción de añadir un producto relacionado al carrito
+    /// </summary>
+    private void ManejarAnadirCarrito(Producto producto)
+    {
+        Logger.LogInformation($"Producto '{producto.Nombre}' añadido al carrito");
+    }
+}

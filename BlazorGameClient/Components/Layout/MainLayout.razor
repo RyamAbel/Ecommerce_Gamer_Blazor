@@ -1,0 +1,22 @@
+@inherits LayoutComponentBase
+@using BlazorGameClient.Components
+
+<div class="page">
+    <header>
+        <NavMenu />
+    </header>
+
+    <main>
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+
+    <footer>
+        <Footer />
+    </footer>
+</div>
+
+@code {
+
+}

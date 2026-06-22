@@ -1,0 +1,427 @@
+@namespace BlazorGameClient.Components
+@using BlazorGameClient.Models
+
+<!-- Barra lateral de filtros -->
+<aside class="filter-sidebar">
+    <div class="filter-header">
+        <h3>🔍 Filtros</h3>
+        <button class="btn-reset" @onclick="LimpiarFiltros" title="Limpiar todos los filtros">
+            ✕
+        </button>
+    </div>
+
+    <!-- Filtro de Categoría -->
+    <div class="filter-group">
+        <h4 class="filter-title">Categoría</h4>
+        <div class="filter-options">
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioCategoria("Todas", (bool)e.Value!))"
+                       checked="@CategoriaSeleccionada.Contains("Todas")"
+                       class="filter-checkbox">
+                <span>Todas las Categorías</span>
+            </label>
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioCategoria("Juegos", (bool)e.Value!))"
+                       checked="@CategoriaSeleccionada.Contains("Juegos")"
+                       class="filter-checkbox">
+                <span>🎮 Juegos</span>
+            </label>
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioCategoria("Consolas", (bool)e.Value!))"
+                       checked="@CategoriaSeleccionada.Contains("Consolas")"
+                       class="filter-checkbox">
+                <span>🖥️ Consolas</span>
+            </label>
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioCategoria("Controles", (bool)e.Value!))"
+                       checked="@CategoriaSeleccionada.Contains("Controles")"
+                       class="filter-checkbox">
+                <span>🎯 Controles</span>
+            </label>
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioCategoria("Funko Pops", (bool)e.Value!))"
+                       checked="@CategoriaSeleccionada.Contains("Funko Pops")"
+                       class="filter-checkbox">
+                <span>🎨 Funko Pops</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Filtro de Rango de Precio -->
+    <div class="filter-group">
+        <h4 class="filter-title">Rango de Precio</h4>
+        <div class="price-range">
+            <input type="range" 
+                   min="0" 
+                   max="500" 
+                   @bind="PrecioMinimo"
+                   @onchange="@((ChangeEventArgs e) => ManejarCambioPrecio())"
+                   class="price-slider">
+            <input type="range" 
+                   min="0" 
+                   max="500" 
+                   @bind="PrecioMaximo"
+                   @onchange="@((ChangeEventArgs e) => ManejarCambioPrecio())"
+                   class="price-slider">
+        </div>
+        <div class="price-display">
+            <span>${PrecioMinimo}</span>
+            <span>-</span>
+            <span>${PrecioMaximo}</span>
+        </div>
+    </div>
+
+    <!-- Filtro de Plataforma -->
+    <div class="filter-group">
+        <h4 class="filter-title">Plataforma</h4>
+        <div class="filter-options">
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioPlataforma("PC", (bool)e.Value!))"
+                       checked="@PlataformaSeleccionada.Contains("PC")"
+                       class="filter-checkbox">
+                <span>💻 PC</span>
+            </label>
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioPlataforma("PlayStation", (bool)e.Value!))"
+                       checked="@PlataformaSeleccionada.Contains("PlayStation")"
+                       class="filter-checkbox">
+                <span>🎮 PlayStation</span>
+            </label>
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioPlataforma("Xbox", (bool)e.Value!))"
+                       checked="@PlataformaSeleccionada.Contains("Xbox")"
+                       class="filter-checkbox">
+                <span>🎮 Xbox</span>
+            </label>
+            <label class="filter-label">
+                <input type="checkbox" 
+                       @onchange="@((ChangeEventArgs e) => ManejarCambioPlataforma("Nintendo", (bool)e.Value!))"
+                       checked="@PlataformaSeleccionada.Contains("Nintendo")"
+                       class="filter-checkbox">
+                <span>🎮 Nintendo</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Toggle Solo en Stock -->
+    <div class="filter-group">
+        <h4 class="filter-title">Stock</h4>
+        <label class="filter-toggle">
+            <input type="checkbox" 
+                   @bind="SoloEnStock"
+                   @onchange="@((ChangeEventArgs e) => ManejarCambioStock((bool)e.Value!))"
+                   class="toggle-checkbox">
+            <span class="toggle-label">Solo en stock</span>
+        </label>
+    </div>
+
+    <!-- Botón de aplicar filtros -->
+    <button class="btn btn-primary" style="width: 100%;" @onclick="AplicarFiltros">
+        ✓ Aplicar Filtros
+    </button>
+</aside>
+
+<style>
+.filter-sidebar {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid rgba(30, 144, 255, 0.1);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    position: sticky;
+    top: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    height: fit-content;
+}
+
+.filter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid rgba(30, 144, 255, 0.1);
+}
+
+.filter-header h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+}
+
+.btn-reset {
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 0;
+}
+
+.btn-reset:hover {
+    color: var(--color-primary);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.filter-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.filter-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.filter-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: var(--transition);
+    padding: 0.5rem;
+    border-radius: 6px;
+    user-select: none;
+}
+
+.filter-label:hover {
+    background-color: rgba(30, 144, 255, 0.1);
+    color: var(--color-primary);
+}
+
+.filter-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+}
+
+.filter-label span {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+}
+
+.filter-label:hover span {
+    color: var(--color-primary);
+}
+
+.price-range {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.price-slider {
+    width: 100%;
+    height: 6px;
+    background-color: var(--color-bg-tertiary);
+    outline: none;
+    border-radius: 3px;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.price-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background-color: var(--color-primary);
+    cursor: pointer;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(30, 144, 255, 0.4);
+}
+
+.price-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background-color: var(--color-primary);
+    cursor: pointer;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 2px 8px rgba(30, 144, 255, 0.4);
+}
+
+.price-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--color-bg-tertiary);
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.filter-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.toggle-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+}
+
+.toggle-label {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+}
+
+@media (max-width: 1024px) {
+    .filter-sidebar {
+        position: relative;
+        top: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .filter-sidebar {
+        position: relative;
+        padding: 1rem;
+        gap: 1rem;
+    }
+}
+</style>
+
+@code {
+    /// <summary>
+    /// Categorías seleccionadas
+    /// </summary>
+    [Parameter]
+    public List<string> CategoriaSeleccionada { get; set; } = new() { "Todas" };
+
+    /// <summary>
+    /// Plataformas seleccionadas
+    /// </summary>
+    [Parameter]
+    public List<string> PlataformaSeleccionada { get; set; } = new();
+
+    /// <summary>
+    /// Precio mínimo
+    /// </summary>
+    [Parameter]
+    public decimal PrecioMinimo { get; set; } = 0;
+
+    /// <summary>
+    /// Precio máximo
+    /// </summary>
+    [Parameter]
+    public decimal PrecioMaximo { get; set; } = 500;
+
+    /// <summary>
+    /// Solo mostrar productos en stock
+    /// </summary>
+    [Parameter]
+    public bool SoloEnStock { get; set; } = false;
+
+    /// <summary>
+    /// Callback cuando cambian los filtros
+    /// </summary>
+    [Parameter]
+    public EventCallback<(List<string> categorias, List<string> plataformas, decimal precioMin, decimal precioMax, bool soloStock)> OnFiltrosActualizados { get; set; }
+
+    /// <summary>
+    /// Maneja el cambio de categoría
+    /// </summary>
+    private void ManejarCambioCategoria(string categoria, bool seleccionado)
+    {
+        if (seleccionado)
+        {
+            if (categoria == "Todas")
+            {
+                CategoriaSeleccionada = new() { "Todas" };
+            }
+            else
+            {
+                CategoriaSeleccionada.Remove("Todas");
+                if (!CategoriaSeleccionada.Contains(categoria))
+                    CategoriaSeleccionada.Add(categoria);
+            }
+        }
+        else
+        {
+            CategoriaSeleccionada.Remove(categoria);
+            if (CategoriaSeleccionada.Count == 0)
+                CategoriaSeleccionada = new() { "Todas" };
+        }
+    }
+
+    /// <summary>
+    /// Maneja el cambio de plataforma
+    /// </summary>
+    private void ManejarCambioPlataforma(string plataforma, bool seleccionado)
+    {
+        if (seleccionado)
+        {
+            if (!PlataformaSeleccionada.Contains(plataforma))
+                PlataformaSeleccionada.Add(plataforma);
+        }
+        else
+        {
+            PlataformaSeleccionada.Remove(plataforma);
+        }
+    }
+
+    /// <summary>
+    /// Maneja el cambio de rango de precio
+    /// </summary>
+    private void ManejarCambioPrecio()
+    {
+        if (PrecioMinimo > PrecioMaximo)
+            (PrecioMinimo, PrecioMaximo) = (PrecioMaximo, PrecioMinimo);
+    }
+
+    /// <summary>
+    /// Maneja el cambio del filtro de stock
+    /// </summary>
+    private void ManejarCambioStock(bool nuevoValor)
+    {
+        SoloEnStock = nuevoValor;
+    }
+
+    /// <summary>
+    /// Aplica los filtros notificando al componente padre
+    /// </summary>
+    private async Task AplicarFiltros()
+    {
+        await OnFiltrosActualizados.InvokeAsync((CategoriaSeleccionada, PlataformaSeleccionada, PrecioMinimo, PrecioMaximo, SoloEnStock));
+    }
+
+    /// <summary>
+    /// Limpia todos los filtros
+    /// </summary>
+    private async Task LimpiarFiltros()
+    {
+        CategoriaSeleccionada = new() { "Todas" };
+        PlataformaSeleccionada = new();
+        PrecioMinimo = 0;
+        PrecioMaximo = 500;
+        SoloEnStock = false;
+
+        await AplicarFiltros();
+    }
+}

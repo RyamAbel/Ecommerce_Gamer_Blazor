@@ -1,0 +1,393 @@
+@namespace BlazorGameClient.Components
+
+<!-- Sección de promoción especial -->
+<section class="promo-section">
+    <div class="container">
+        <div class="promo-content">
+            <!-- Contenido de promoción -->
+            <div class="promo-text">
+                <span class="promo-badge">⏰ Oferta por Tiempo Limitado</span>
+                <h2 class="promo-title">🎊 MEGA BLACK FRIDAY 2026</h2>
+                <p class="promo-description">
+                    Disfruta de hasta <span class="highlight">-50% de descuento</span> en juegos, consolas y accesorios gaming.
+                    Esta es la mayor oferta del año. ¡No te lo pierdas!
+                </p>
+
+                <!-- Contador regresivo -->
+                <div class="countdown">
+                    <div class="countdown-item">
+                        <span class="countdown-value">@Dias</span>
+                        <span class="countdown-label">Días</span>
+                    </div>
+                    <span class="countdown-separator">:</span>
+                    <div class="countdown-item">
+                        <span class="countdown-value">@Horas</span>
+                        <span class="countdown-label">Horas</span>
+                    </div>
+                    <span class="countdown-separator">:</span>
+                    <div class="countdown-item">
+                        <span class="countdown-value">@Minutos</span>
+                        <span class="countdown-label">Min</span>
+                    </div>
+                    <span class="countdown-separator">:</span>
+                    <div class="countdown-item">
+                        <span class="countdown-value">@Segundos</span>
+                        <span class="countdown-label">Seg</span>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="promo-actions">
+                    <button class="btn btn-accent btn-large">
+                        ⚡ COMPRAR AHORA
+                    </button>
+                    <button class="btn btn-secondary btn-large">
+                        Ver Ofertas →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Elementos visuales decorativos -->
+            <div class="promo-decoration">
+                <div class="promo-icon">🎮</div>
+                <div class="promo-icon secondary">🎯</div>
+                <div class="promo-icon tertiary">💎</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.promo-section {
+    background: linear-gradient(135deg, #FF006E 0%, #FF3E8B 50%, #1E90FF 100%);
+    padding: 3rem 1rem;
+    margin: 2rem 0;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.promo-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: floatDecoration 8s ease-in-out infinite;
+}
+
+.promo-section::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -30%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: floatDecoration 6s ease-in-out infinite reverse;
+}
+
+@keyframes floatDecoration {
+    0%, 100% {
+        transform: translate(0, 0);
+    }
+    50% {
+        transform: translate(30px, -30px);
+    }
+}
+
+.promo-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.promo-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.promo-badge {
+    display: inline-block;
+    width: fit-content;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.promo-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: white;
+    line-height: 1.2;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.promo-description {
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.8;
+    margin: 0;
+}
+
+.highlight {
+    font-weight: 800;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.countdown {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.2);
+    padding: 1.5rem;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.countdown-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.countdown-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    min-width: 60px;
+    text-align: center;
+}
+
+.countdown-label {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.countdown-separator {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0.25rem;
+}
+
+.promo-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.promo-actions .btn {
+    flex: 1;
+    min-width: 200px;
+}
+
+.promo-actions .btn-accent {
+    background-color: rgba(255, 255, 255, 0.2);
+    border: 2px solid white;
+    color: white;
+    font-weight: 700;
+}
+
+.promo-actions .btn-accent:hover {
+    background-color: white;
+    color: #FF006E;
+    transform: translateY(-3px);
+}
+
+.promo-decoration {
+    position: relative;
+    height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.promo-icon {
+    position: absolute;
+    font-size: 5rem;
+    opacity: 0.3;
+    animation: bounce 3s ease-in-out infinite;
+}
+
+.promo-icon.secondary {
+    font-size: 3rem;
+    top: 20px;
+    right: 20px;
+    animation-delay: 0.5s;
+}
+
+.promo-icon.tertiary {
+    font-size: 4rem;
+    bottom: 20px;
+    left: 20px;
+    animation-delay: 1s;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@media (max-width: 1024px) {
+    .promo-content {
+        grid-template-columns: 1fr;
+    }
+
+    .promo-decoration {
+        display: none;
+    }
+
+    .promo-title {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .promo-section {
+        padding: 2rem 1rem;
+    }
+
+    .promo-title {
+        font-size: 1.75rem;
+    }
+
+    .countdown {
+        gap: 0.5rem;
+        padding: 1rem;
+    }
+
+    .countdown-value {
+        font-size: 1.5rem;
+        min-width: 50px;
+    }
+
+    .countdown-separator {
+        margin: 0;
+    }
+
+    .promo-actions {
+        flex-direction: column;
+    }
+
+    .promo-actions .btn {
+        width: 100%;
+    }
+}
+</style>
+
+@code {
+    /// <summary>
+    /// Días restantes
+    /// </summary>
+    private int Dias = 0;
+
+    /// <summary>
+    /// Horas restantes
+    /// </summary>
+    private int Horas = 0;
+
+    /// <summary>
+    /// Minutos restantes
+    /// </summary>
+    private int Minutos = 0;
+
+    /// <summary>
+    /// Segundos restantes
+    /// </summary>
+    private int Segundos = 0;
+
+    /// <summary>
+    /// ID del timer para actualizar el contador
+    /// </summary>
+    private PeriodicTimer? _timer;
+
+    /// <summary>
+    /// Se ejecuta cuando el componente se inicializa
+    /// </summary>
+    protected override void OnInitialized()
+    {
+        ActualizarContador();
+
+        // Crear un timer que se ejecute cada segundo
+        _timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        _ = ActualizarContadorPeriodicamente();
+    }
+
+    /// <summary>
+    /// Actualiza el contador de forma periódica
+    /// </summary>
+    private async Task ActualizarContadorPeriodicamente()
+    {
+        if (_timer == null) return;
+
+        while (await _timer.WaitForNextTickAsync())
+        {
+            ActualizarContador();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    /// <summary>
+    /// Calcula los valores del contador regresivo
+    /// </summary>
+    private void ActualizarContador()
+    {
+        // Establecer la fecha de finalización (ejemplo: 31 de diciembre a las 23:59:59)
+        var fechaFin = new DateTime(2026, 12, 31, 23, 59, 59);
+        var ahora = DateTime.Now;
+
+        var diferencia = fechaFin - ahora;
+
+        if (diferencia.TotalSeconds > 0)
+        {
+            Dias = diferencia.Days;
+            Horas = diferencia.Hours;
+            Minutos = diferencia.Minutes;
+            Segundos = diferencia.Seconds;
+        }
+        else
+        {
+            Dias = 0;
+            Horas = 0;
+            Minutos = 0;
+            Segundos = 0;
+        }
+    }
+
+    /// <summary>
+    /// Limpia recursos cuando el componente se destruye
+    /// </summary>
+    public void Dispose()
+    {
+        _timer?.Dispose();
+    }
+}

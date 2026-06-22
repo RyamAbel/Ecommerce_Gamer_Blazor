@@ -1,0 +1,277 @@
+@namespace BlazorGameClient.Components
+@using BlazorGameClient.Models
+
+<!-- Grid de productos -->
+<div class="product-grid-container">
+    @if (CargandoProductos)
+    {
+        <div class="loading" style="grid-column: 1 / -1;">
+            <div class="spinner"></div>
+            <p>Cargando productos...</p>
+        </div>
+    }
+    else if (!Productos.Any())
+    {
+        <div class="alert alert-info" style="grid-column: 1 / -1;">
+            <strong>ℹ️ Sin resultados</strong> - No hay productos que coincidan con los filtros seleccionados.
+        </div>
+    }
+    else
+    {
+        <!-- Total de productos -->
+        <div class="grid-header" style="grid-column: 1 / -1;">
+            <p class="result-count">
+                Mostrando <strong>@Productos.Count</strong> producto@(Productos.Count != 1 ? "s" : "")
+            </p>
+            <div class="sort-options">
+                <label for="sort-select">Ordenar por:</label>
+                <select id="sort-select" @onchange="ManejarCambioOrden" class="form-select" style="width: auto;">
+                    <option value="relevancia">Relevancia</option>
+                    <option value="precio-asc">Precio: Menor a Mayor</option>
+                    <option value="precio-desc">Precio: Mayor a Menor</option>
+                    <option value="nombre">Nombre: A-Z</option>
+                    <option value="nuevos">Nuevos Primero</option>
+                    <option value="puntuacion">Mejor Puntuación</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Grid de tarjetas -->
+        <div class="grid grid-3">
+            @foreach (var producto in Productos)
+            {
+                <ProductCard Producto="producto" OnAnadirCarrito="@OnAnadirCarrito.InvokeAsync" />
+            }
+        </div>
+
+        <!-- Paginación -->
+        @if (TotalPaginas > 1)
+        {
+            <div class="pagination" style="grid-column: 1 / -1;">
+                <button class="btn-page" @onclick="IrAPaginaAnterior" disabled="@(PaginaActual == 1)">
+                    ← Anterior
+                </button>
+
+                @for (int i = 1; i <= TotalPaginas; i++)
+                {
+                    var pagina = i;
+                    <button class="btn-page @(pagina == PaginaActual ? "active" : "")" 
+                            @onclick="() => IrAPagina(pagina)">
+                        @pagina
+                    </button>
+                }
+
+                <button class="btn-page" @onclick="IrAPaginaSiguiente" disabled="@(PaginaActual == TotalPaginas)">
+                    Siguiente →
+                </button>
+            </div>
+        }
+    }
+</div>
+
+<style>
+.product-grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.grid-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 2px solid rgba(30, 144, 255, 0.1);
+    margin-bottom: 1rem;
+}
+
+.result-count {
+    color: var(--color-text-secondary);
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.result-count strong {
+    color: var(--color-primary);
+}
+
+.sort-options {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.sort-options label {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.sort-options select {
+    padding: 0.5rem;
+    background-color: var(--color-bg-secondary);
+    border: 2px solid rgba(30, 144, 255, 0.2);
+    border-radius: 6px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.sort-options select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+}
+
+.sort-options select option {
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2rem 0;
+    border-top: 2px solid rgba(30, 144, 255, 0.1);
+    margin-top: 1rem;
+}
+
+.btn-page {
+    background: none;
+    border: 2px solid rgba(30, 144, 255, 0.3);
+    color: var(--color-text-secondary);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.95rem;
+}
+
+.btn-page:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.btn-page.active {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-primary);
+}
+
+.btn-page:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1024px) {
+    .product-grid-container {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .grid-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .sort-options {
+        width: 100%;
+    }
+
+    .sort-options select {
+        flex: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-grid-container {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+}
+</style>
+
+@code {
+    /// <summary>
+    /// Lista de productos a mostrar
+    /// </summary>
+    [Parameter]
+    public List<Producto> Productos { get; set; } = new();
+
+    /// <summary>
+    /// Indica si se están cargando productos
+    /// </summary>
+    [Parameter]
+    public bool CargandoProductos { get; set; }
+
+    /// <summary>
+    /// Callback cuando se añade un producto al carrito
+    /// </summary>
+    [Parameter]
+    public EventCallback<Producto> OnAnadirCarrito { get; set; }
+
+    /// <summary>
+    /// Página actual
+    /// </summary>
+    private int PaginaActual = 1;
+
+    /// <summary>
+    /// Productos por página
+    /// </summary>
+    private const int ProductosPorPagina = 12;
+
+    /// <summary>
+    /// Total de páginas
+    /// </summary>
+    private int TotalPaginas => (int)Math.Ceiling((double)Productos.Count / ProductosPorPagina);
+
+    /// <summary>
+    /// Maneja el cambio del orden de los productos
+    /// </summary>
+    private void ManejarCambioOrden(ChangeEventArgs e)
+    {
+        var orden = e.Value?.ToString() ?? "relevancia";
+
+        Productos = orden switch
+        {
+            "precio-asc" => Productos.OrderBy(p => p.Precio).ToList(),
+            "precio-desc" => Productos.OrderByDescending(p => p.Precio).ToList(),
+            "nombre" => Productos.OrderBy(p => p.Nombre).ToList(),
+            "nuevos" => Productos.OrderByDescending(p => p.Id).ToList(),
+            "puntuacion" => Productos.OrderByDescending(p => p.CalificacionPromedio).ToList(),
+            _ => Productos
+        };
+
+        PaginaActual = 1;
+    }
+
+    /// <summary>
+    /// Va a la página anterior
+    /// </summary>
+    private void IrAPaginaAnterior()
+    {
+        if (PaginaActual > 1)
+            PaginaActual--;
+    }
+
+    /// <summary>
+    /// Va a la página siguiente
+    /// </summary>
+    private void IrAPaginaSiguiente()
+    {
+        if (PaginaActual < TotalPaginas)
+            PaginaActual++;
+    }
+
+    /// <summary>
+    /// Va a una página específica
+    /// </summary>
+    private void IrAPagina(int pagina)
+    {
+        if (pagina > 0 && pagina <= TotalPaginas)
+            PaginaActual = pagina;
+    }
+}
